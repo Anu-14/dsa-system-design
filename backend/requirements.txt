@@ -1,0 +1,7 @@
+fastapi>=0.115
+uvicorn[standard]>=0.32
+pydantic>=2.9
+
+# LLM providers — install at least one; the backend auto-detects by which key is set.
+google-genai>=0.8      # Gemini  (GEMINI_API_KEY)
+anthropic>=0.40        # Claude  (ANTHROPIC_API_KEY)

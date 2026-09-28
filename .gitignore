@@ -1,0 +1,15 @@
+node_modules
+dist
+.DS_Store
+*.local
+
+# backend
+backend/.venv
+backend/.env
+__pycache__
+*.pyc
+
+# stray package-manager files (this project uses npm)
+pnpm-lock.yaml
+pnpm-workspace.yaml
+.netlify

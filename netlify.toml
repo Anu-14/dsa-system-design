@@ -1,0 +1,14 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  # Vite 6 needs a modern Node; pin one Netlify supports.
+  NODE_VERSION = "20"
+
+# SPA fallback: every route serves index.html so React Router client-side
+# routes (e.g. /practice, /diagnostic) work on direct load and refresh.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
