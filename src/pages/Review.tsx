@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Plus, Check, ExternalLink, Sparkles } from 'lucide-react'
+import { Plus, Check, ExternalLink, Sparkles, RotateCcw, X } from 'lucide-react'
 import { CONCEPTS, CONCEPT_CATEGORIES } from '../data/concepts'
 import { PROBLEMS } from '../data/problems'
 import { LESSONS } from '../data/lessons'
@@ -24,6 +24,8 @@ export default function Review() {
   const gradeReview = useStore((s) => s.gradeReview)
   const ensureReview = useStore((s) => s.ensureReview)
   const isTracked = useStore((s) => s.isTracked)
+  const removeReview = useStore((s) => s.removeReview)
+  const resetReviews = useStore((s) => s.resetReviews)
 
   const [revealed, setRevealed] = useState(false)
 
@@ -39,16 +41,51 @@ export default function Review() {
     setRevealed(false)
   }
 
+  function resetDeck() {
+    if (window.confirm(`Reset your review deck? This removes all ${deckSize} card${deckSize === 1 ? '' : 's'} and their scheduling. Your problem progress and streak are not affected.`)) {
+      resetReviews()
+      setRevealed(false)
+    }
+  }
+
+  function removeCurrent() {
+    if (!current) return
+    removeReview(current.cardId, current.kind)
+    setRevealed(false)
+  }
+
   return (
     <div>
       <PageHeader
         title="Spaced Repetition"
         subtitle={`${due.length} due today · ${deckSize} card${deckSize === 1 ? '' : 's'} in your deck`}
+        right={
+          deckSize > 0 ? (
+            <button
+              onClick={resetDeck}
+              className="flex items-center gap-1.5 rounded-lg border border-slate-700 px-3 py-1.5 text-sm text-slate-400 hover:border-rose-500/40 hover:text-rose-300"
+              title="Remove every card from your review deck"
+            >
+              <RotateCcw className="h-4 w-4" /> Reset deck
+            </button>
+          ) : undefined
+        }
       />
 
       <div className="px-8 py-6">
         {current ? (
-          <ReviewCard state={current} revealed={revealed} onReveal={() => setRevealed(true)} onGrade={grade} />
+          <div className="mx-auto max-w-2xl">
+            <ReviewCard state={current} revealed={revealed} onReveal={() => setRevealed(true)} onGrade={grade} />
+            <div className="mt-2 text-right">
+              <button
+                onClick={removeCurrent}
+                className="inline-flex items-center gap-1 text-xs text-slate-500 hover:text-rose-300"
+                title="Remove just this card from your deck"
+              >
+                <X className="h-3 w-3" /> Remove this card
+              </button>
+            </div>
+          </div>
         ) : (
           <Card className="flex flex-col items-center gap-2 py-12 text-center">
             <Sparkles className="h-8 w-8 text-indigo-400" />

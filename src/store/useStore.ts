@@ -49,6 +49,8 @@ interface AppState {
   gradeReview: (cardId: string, kind: ReviewState['kind'], grade: number) => void
   dueReviews: () => ReviewState[]
   isTracked: (cardId: string, kind: ReviewState['kind']) => boolean
+  removeReview: (cardId: string, kind: ReviewState['kind']) => void
+  resetReviews: () => void
 
   // --- system design canvas ---
   saveDesign: (name: string, nodes: unknown[], edges: unknown[]) => void
@@ -164,6 +166,15 @@ export const useStore = create<AppState>()(
           .sort((a, b) => new Date(a.due).getTime() - new Date(b.due).getTime()),
 
       isTracked: (cardId, kind) => Boolean(get().reviews[key(kind, cardId)]),
+
+      removeReview: (cardId, kind) =>
+        set((s) => {
+          const next = { ...s.reviews }
+          delete next[key(kind, cardId)]
+          return { reviews: next }
+        }),
+
+      resetReviews: () => set({ reviews: {} }),
 
       saveDesign: (name, nodes, edges) =>
         set((s) => ({
