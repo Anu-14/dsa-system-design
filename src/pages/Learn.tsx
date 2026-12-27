@@ -1,4 +1,5 @@
-import { Fragment, useMemo, useState } from 'react'
+import { Fragment, useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { ExternalLink, Lightbulb, Eye, ListChecks, AlertTriangle, Check, Plus, Repeat, Layers, BookOpen } from 'lucide-react'
 import { LESSONS, type Lesson } from '../data/lessons'
 import { PROBLEMS } from '../data/problems'
@@ -17,7 +18,17 @@ function problemsFor(l: Lesson) {
 }
 
 export default function Learn() {
-  const [activeId, setActiveId] = useState(LESSONS[0].id)
+  const [params] = useSearchParams()
+  const [activeId, setActiveId] = useState(() => {
+    const requested = params.get('lesson')
+    return requested && LESSONS.some((l) => l.id === requested) ? requested : LESSONS[0].id
+  })
+  // Follow deep links like /learn?lesson=lesson-hashing (e.g. from the Study Plan).
+  useEffect(() => {
+    const requested = params.get('lesson')
+    if (requested && LESSONS.some((l) => l.id === requested)) setActiveId(requested)
+  }, [params])
+
   const progress = useStore((s) => s.progress)
   const reviews = useStore((s) => s.reviews)
   const ensureReview = useStore((s) => s.ensureReview)

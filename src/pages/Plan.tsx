@@ -239,20 +239,22 @@ export default function Plan() {
               <div>
                 <div className="mb-2 text-xs font-medium uppercase tracking-wide text-slate-500">Study</div>
                 {currentWeek.lessonIds.length ? (
-                  <ul className="space-y-1.5 text-sm text-slate-300">
+                  <ul className="space-y-1.5 text-sm">
                     {currentWeek.lessonIds.map((lid) => (
-                      <li key={lid} className="flex items-center gap-1.5">
-                        <span className="h-1.5 w-1.5 rounded-full bg-indigo-400" />
-                        {lessonMap[lid]?.pattern ?? lid}
+                      <li key={lid}>
+                        <Link
+                          to={`/learn?lesson=${lid}`}
+                          className="flex items-center gap-1.5 text-slate-300 hover:text-indigo-300"
+                        >
+                          <span className="h-1.5 w-1.5 rounded-full bg-indigo-400" />
+                          <span className="underline-offset-2 hover:underline">{lessonMap[lid]?.pattern ?? lid}</span>
+                        </Link>
                       </li>
                     ))}
                   </ul>
                 ) : (
                   <p className="text-sm text-slate-400">Interview sprint — mocks & review, no new lessons.</p>
                 )}
-                <Link to="/learn" className="mt-2 inline-block text-xs text-indigo-300 hover:text-indigo-200">
-                  Open Learn →
-                </Link>
               </div>
 
               <div>
@@ -360,7 +362,17 @@ export default function Plan() {
                           </span>
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-2">
-                              <span className="truncate text-sm font-medium text-slate-100">{w.title}</span>
+                              {w.lessonIds.length ? (
+                                <Link
+                                  to={`/learn?lesson=${w.lessonIds[0]}`}
+                                  className="truncate text-sm font-medium text-slate-100 underline-offset-2 hover:text-indigo-300 hover:underline"
+                                  title="Open this week's lessons"
+                                >
+                                  {w.title}
+                                </Link>
+                              ) : (
+                                <span className="truncate text-sm font-medium text-slate-100">{w.title}</span>
+                              )}
                               {isCurrent && <span className="rounded bg-indigo-500/20 px-1.5 py-0.5 text-[10px] text-indigo-300">this week</span>}
                             </div>
                             {w.targetProblems > 0 && (
