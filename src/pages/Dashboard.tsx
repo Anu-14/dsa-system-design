@@ -2,7 +2,13 @@ import { Link } from 'react-router-dom'
 import { useRef } from 'react'
 import { ListChecks, Repeat, MessagesSquare, Network, TrendingUp, GraduationCap, Flame, Download, Upload } from 'lucide-react'
 import { PROBLEMS, PATTERNS } from '../data/problems'
+import { LESSONS } from '../data/lessons'
 import { COMPANIES } from '../data/companyTags'
+
+// Problem pattern -> its Learn lesson id (DSA lessons share the pattern name).
+const lessonForPattern: Record<string, string> = Object.fromEntries(
+  LESSONS.filter((l) => (l.track ?? 'dsa') === 'dsa').map((l) => [l.pattern, l.id]),
+)
 import { useStore, dayKey } from '../store/useStore'
 import { PageHeader, Card } from '../components/ui'
 
@@ -132,10 +138,10 @@ export default function Dashboard() {
       <div className="space-y-6 px-8 py-6">
         {/* Stat tiles */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Stat icon={TrendingUp} label="Solved cold (no help)" value={`${cold}/${PROBLEMS.length}`} accent="text-emerald-400" />
-          <Stat icon={ListChecks} label="Solved total" value={solved} accent="text-amber-400" />
-          <Stat icon={Repeat} label="Reviews due today" value={dueCount} accent="text-indigo-400" />
-          <Stat icon={Repeat} label="Cards in deck" value={deckSize} accent="text-sky-400" />
+          <Stat icon={TrendingUp} label="Solved cold (no help)" value={`${cold}/${PROBLEMS.length}`} accent="text-emerald-400" to="/practice" />
+          <Stat icon={ListChecks} label="Solved total" value={solved} accent="text-amber-400" to="/practice" />
+          <Stat icon={Repeat} label="Reviews due today" value={dueCount} accent="text-indigo-400" to="/review" />
+          <Stat icon={Repeat} label="Cards in deck" value={deckSize} accent="text-sky-400" to="/review" />
         </div>
 
         {/* Streak */}
@@ -203,19 +209,29 @@ export default function Dashboard() {
           <Card className="lg:col-span-2">
             <div className="mb-4 text-sm font-medium text-slate-200">Progress by pattern</div>
             <div className="space-y-3">
-              {byPattern.map(({ pattern, done, total }) => (
-                <div key={pattern}>
-                  <div className="mb-1 flex justify-between text-xs">
-                    <span className="text-slate-300">{pattern}</span>
-                    <span className="text-slate-500">
-                      {done}/{total}
-                    </span>
-                  </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
-                    <div className="h-full rounded-full bg-indigo-500" style={{ width: `${(done / total) * 100}%` }} />
-                  </div>
-                </div>
-              ))}
+              {byPattern.map(({ pattern, done, total }) => {
+                const lessonId = lessonForPattern[pattern]
+                const row = (
+                  <>
+                    <div className="mb-1 flex justify-between text-xs">
+                      <span className={`text-slate-300 ${lessonId ? 'group-hover:text-indigo-300' : ''}`}>{pattern}</span>
+                      <span className="text-slate-500">
+                        {done}/{total}
+                      </span>
+                    </div>
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                      <div className="h-full rounded-full bg-indigo-500" style={{ width: `${(done / total) * 100}%` }} />
+                    </div>
+                  </>
+                )
+                return lessonId ? (
+                  <Link key={pattern} to={`/learn?lesson=${lessonId}`} className="group block" title={`Learn: ${pattern}`}>
+                    {row}
+                  </Link>
+                ) : (
+                  <div key={pattern}>{row}</div>
+                )
+              })}
             </div>
           </Card>
 
@@ -305,16 +321,39 @@ function ModeStat({ color, label, value }: { color: string; label: string; value
   )
 }
 
-function Stat({ icon: Icon, label, value, accent }: { icon: typeof TrendingUp; label: string; value: string | number; accent: string }) {
-  return (
-    <Card className="flex items-center gap-4">
+function Stat({
+  icon: Icon,
+  label,
+  value,
+  accent,
+  to,
+}: {
+  icon: typeof TrendingUp
+  label: string
+  value: string | number
+  accent: string
+  to?: string
+}) {
+  const inner = (
+    <>
       <Icon className={`h-8 w-8 ${accent}`} />
       <div>
         <div className="text-2xl font-semibold text-slate-100">{value}</div>
         <div className="text-xs text-slate-500">{label}</div>
       </div>
-    </Card>
+    </>
   )
+  if (to) {
+    return (
+      <Link
+        to={to}
+        className="flex items-center gap-4 rounded-xl border border-slate-800 bg-slate-900/50 p-5 transition hover:border-slate-600 hover:bg-slate-900"
+      >
+        {inner}
+      </Link>
+    )
+  }
+  return <Card className="flex items-center gap-4">{inner}</Card>
 }
 
 function QuickAction({
